@@ -248,7 +248,8 @@ def eliminar_producto(id_producto):
         return (
             jsonify(
                 {
-                    "mensaje": "No se puede eliminar el producto porque tiene movimientos registrados en el inventario."
+                    "mensaje": "No se puede eliminar el producto porque tiene movimientos "
+                    "registrados en el inventario."
                 }
             ),
             400,

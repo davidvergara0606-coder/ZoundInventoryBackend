@@ -106,7 +106,8 @@ def test_actualizar_perfil_con_correo_de_otro_usuario_responde_400(
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Hallazgo 7: actualizar el perfil ignora primer_apellido; solo cambia nombre, correo y contraseña."
+        "Hallazgo 7: actualizar el perfil ignora primer_apellido; "
+        "solo cambia nombre, correo y contraseña."
     ),
 )
 def test_actualizar_perfil_cambia_el_apellido(client, buscar_usuario, crear_usuario):
