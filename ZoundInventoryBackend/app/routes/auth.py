@@ -10,14 +10,28 @@ from app.models.devolucion import Devolucion
 auth_bp = Blueprint('auth', __name__)
 productos_bp = Blueprint('productos_bp', __name__)
 
+
 @auth_bp.route('/registro', methods=['POST'])
 def registro():
-    data = request.get_json()
+    data = request.get_json() or {}
 
     if Usuario.query.filter_by(documento=data.get('documento')).first():
         return jsonify({"mensaje": "El documento ya está registrado"}), 400
 
-    password_encriptada = generate_password_hash(data.get('password'))
+    if Usuario.query.filter_by(correo=data.get('correo')).first():
+        return jsonify({"mensaje": "El correo ya está registrado"}), 400
+
+    password = data.get('password')
+    if not password or not isinstance(password, str) or password.strip() == "":
+        return jsonify({"mensaje": "No se ha digitado el password"}), 400
+
+    if len(password) < 8:
+        return jsonify({"mensaje": "password muy corta"}), 400
+
+    if len(password) > 64:
+        return jsonify({"mensaje": "password muy larga"}), 400
+
+    password_encriptada = generate_password_hash(password)
 
     nuevo_usuario = Usuario(
         primer_nombre=data.get('primer_nombre'),
@@ -34,38 +48,15 @@ def registro():
 
     return jsonify({"mensaje": "Usuario creado exitosamente"}), 201
 
-@auth_bp.route('/crear-usuario', methods=['POST'])
-def crear_usuario_por_admin():
-    data = request.get_json()
-
-    if Usuario.query.filter_by(documento=data.get('documento')).first():
-        return jsonify({"mensaje": "El documento ya está registrado"}), 400
-
-    if Usuario.query.filter_by(correo=data.get('correo')).first():
-        return jsonify({"mensaje": "El correo ya está registrado"}), 400
-
-    password_encriptada = generate_password_hash(data.get('password'))
-
-    nuevo_usuario = Usuario(
-        primer_nombre=data.get('primer_nombre'),
-        primer_apellido=data.get('primer_apellido'),
-        tipo_documento=data.get('tipo_documento'),
-        documento=data.get('documento'),
-        correo=data.get('correo'),
-        password=password_encriptada,
-        id_rol=data.get('id_rol')
-    )
-
-    db.session.add(nuevo_usuario)
-    db.session.commit()
-
-    return jsonify({"mensaje": "Usuario creado exitosamente por el Administrador"}), 201
 
 @auth_bp.route('/login', methods=['POST'])
 def login():
-    data = request.get_json()
+    data = request.get_json() or {}
     documento = data.get('documento')
     password = data.get('password')
+
+    if not documento or not isinstance(documento, str) or not password or not isinstance(password, str):
+        return jsonify({"mensaje": "Credenciales inválidas"}), 401
 
     usuario = Usuario.query.filter_by(documento=documento).first()
 
@@ -78,6 +69,7 @@ def login():
         }), 200
 
     return jsonify({"mensaje": "Credenciales inválidas"}), 401
+
 
 @auth_bp.route('/perfil/<documento>', methods=['GET'])
 def obtener_perfil(documento):
@@ -92,6 +84,7 @@ def obtener_perfil(documento):
         "documento": usuario.documento,
         "id_rol": usuario.id_rol
     }), 200
+
 
 @auth_bp.route('/perfil/actualizar/<documento>', methods=['PUT'])
 def actualizar_perfil(documento):
@@ -113,6 +106,7 @@ def actualizar_perfil(documento):
     db.session.commit()
     return jsonify({"mensaje": "Perfil actualizado exitosamente"}), 200
 
+
 @auth_bp.route('/usuarios', methods=['GET'])
 def listar_usuarios():
     usuarios = Usuario.query.all()
@@ -126,6 +120,7 @@ def listar_usuarios():
             "id_rol": u.id_rol
         })
     return jsonify(resultado), 200
+
 
 @auth_bp.route('/usuarios/<documento>', methods=['DELETE'])
 def eliminar_usuario(documento):
@@ -157,6 +152,7 @@ def crear_producto():
         "id_producto": nuevo_producto.id_producto
     }), 201
 
+
 @productos_bp.route('/productos', methods=['GET'])
 def obtener_productos():
     productos = Producto.query.all()
@@ -187,6 +183,7 @@ def obtener_alertas_stock():
     } for p in productos]
     return jsonify(resultado), 200
 
+
 @productos_bp.route('/productos/<int:id_producto>', methods=['PUT'])
 def actualizar_producto(id_producto):
     producto = Producto.query.get_or_404(id_producto)
@@ -201,6 +198,7 @@ def actualizar_producto(id_producto):
 
     return jsonify({"mensaje": "Producto actualizado correctamente"}), 200
 
+
 @productos_bp.route('/productos/<int:id_producto>', methods=['DELETE'])
 def eliminar_producto(id_producto):
     try:
@@ -212,6 +210,7 @@ def eliminar_producto(id_producto):
         db.session.rollback()
         print("Error al eliminar:", str(e))
         return jsonify({"mensaje": "No se puede eliminar el producto porque tiene movimientos registrados en el inventario."}), 400
+
 
 @productos_bp.route('/categorias', methods=['GET'])
 def obtener_categorias():
@@ -233,6 +232,7 @@ def registrar_entrada():
     except Exception as e:
         db.session.rollback()
         return jsonify({"mensaje": f"Error al registrar entrada: {str(e)}"}), 400
+
 
 @productos_bp.route('/productos/salida', methods=['POST'])
 def registrar_salida():
