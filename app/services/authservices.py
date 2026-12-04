@@ -1,4 +1,5 @@
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from app.database.database import db
 from app.models.usuario import Usuario
 

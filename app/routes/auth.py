@@ -1,8 +1,9 @@
-from flask import Blueprint, request, jsonify
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Blueprint, jsonify, request
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from app.database.database import db
-from app.models.usuario import Usuario
 from app.models.producto import Producto
+from app.models.usuario import Usuario
 
 auth_bp = Blueprint("auth", __name__)
 productos_bp = Blueprint("productos_bp", __name__)

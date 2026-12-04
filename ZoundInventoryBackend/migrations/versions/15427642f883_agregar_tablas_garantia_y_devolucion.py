@@ -6,8 +6,8 @@ Create Date: 2026-09-15 14:52:10.205038
 
 """
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import mysql
 
 # revision identifiers, used by Alembic.

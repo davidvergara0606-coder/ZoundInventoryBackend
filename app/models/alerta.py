@@ -1,5 +1,6 @@
-from app.database.database import db
 from datetime import datetime
+
+from app.database.database import db
 
 
 class Alerta(db.Model):

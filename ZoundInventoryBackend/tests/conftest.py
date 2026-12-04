@@ -4,12 +4,12 @@ from werkzeug.security import generate_password_hash
 from app import create_app
 from app.config.settings import Config
 from app.database.database import db
-from app.models import (
+from app.models import (  # importar app.models registra todos los modelos
     Categoria,
     Producto,
     Rol,
     Usuario,
-)  # importar app.models registra todos los modelos
+)
 
 
 @pytest.fixture()
