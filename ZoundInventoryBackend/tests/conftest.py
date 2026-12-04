@@ -4,7 +4,12 @@ from werkzeug.security import generate_password_hash
 from app import create_app
 from app.config.settings import Config
 from app.database.database import db
-from app.models import Categoria, Producto, Rol, Usuario  # importar app.models registra todos los modelos
+from app.models import (
+    Categoria,
+    Producto,
+    Rol,
+    Usuario,
+)  # importar app.models registra todos los modelos
 
 
 @pytest.fixture()
@@ -28,10 +33,12 @@ def app(monkeypatch):
 def roles(app):
     """Roles del sistema: 1 = administrador, 2 = bodeguero."""
     with app.app_context():
-        db.session.add_all([
-            Rol(id_rol=1, nombre="Administrador"),
-            Rol(id_rol=2, nombre="Bodeguero"),
-        ])
+        db.session.add_all(
+            [
+                Rol(id_rol=1, nombre="Administrador"),
+                Rol(id_rol=2, nombre="Bodeguero"),
+            ]
+        )
         db.session.commit()
 
 
@@ -45,9 +52,11 @@ def client(app, roles):
 # Usuarios
 # --------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def datos_usuario():
     """Fábrica de datos de usuario válidos; se puede cambiar cualquier campo."""
+
     def _datos(**cambios):
         datos = {
             "primer_nombre": "Ana",
@@ -60,12 +69,14 @@ def datos_usuario():
         }
         datos.update(cambios)
         return datos
+
     return _datos
 
 
 @pytest.fixture()
 def crear_usuario(app, roles, datos_usuario):
     """Guarda un usuario directo en la base (con la clave encriptada) y devuelve sus datos."""
+
     def _crear(**cambios):
         datos = datos_usuario(**cambios)
         guardado = {**datos, "password": generate_password_hash(datos["password"])}
@@ -73,12 +84,14 @@ def crear_usuario(app, roles, datos_usuario):
             db.session.add(Usuario(**guardado))
             db.session.commit()
         return datos
+
     return _crear
 
 
 @pytest.fixture()
 def buscar_usuario(app):
     """Lee un usuario directo de la base de datos como diccionario (o None si no existe)."""
+
     def _buscar(documento):
         with app.app_context():
             usuario = Usuario.query.filter_by(documento=documento).first()
@@ -91,12 +104,14 @@ def buscar_usuario(app):
                 "password": usuario.password,
                 "id_rol": usuario.id_rol,
             }
+
     return _buscar
 
 
 # --------------------------------------------------------------------------
 # Productos
 # --------------------------------------------------------------------------
+
 
 @pytest.fixture()
 def categoria(app):
@@ -110,6 +125,7 @@ def categoria(app):
 @pytest.fixture()
 def crear_producto(app, categoria):
     """Guarda un producto directo en la base y devuelve su id."""
+
     def _crear(nombre="Parlante Acton", stock_actual=10, stock_minimo=2):
         with app.app_context():
             producto = Producto(
@@ -121,13 +137,16 @@ def crear_producto(app, categoria):
             db.session.add(producto)
             db.session.commit()
             return producto.id_producto
+
     return _crear
 
 
 @pytest.fixture()
 def stock_de(app):
     """Lee el stock actual de un producto directo de la base de datos."""
+
     def _stock(id_producto):
         with app.app_context():
             return db.session.get(Producto, id_producto).stock_actual
+
     return _stock

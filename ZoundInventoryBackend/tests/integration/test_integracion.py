@@ -1,4 +1,6 @@
-def test_registro_de_dos_usuarios_se_guardan_por_separado(client, datos_usuario, buscar_usuario):
+def test_registro_de_dos_usuarios_se_guardan_por_separado(
+    client, datos_usuario, buscar_usuario
+):
     ana = datos_usuario()
     luis = datos_usuario(
         primer_nombre="Luis",
