@@ -76,6 +76,9 @@ def upgrade():
             "id_usuario", existing_type=mysql.INTEGER(display_width=11), nullable=False
         )
 
+    has_id_marca = any(
+        col.get("name") == "id_marca" for col in inspector.get_columns("producto")
+    )
     with op.batch_alter_table("producto", schema=None) as batch_op:
         batch_op.alter_column(
             "nombre",
@@ -100,7 +103,8 @@ def upgrade():
             existing_type=mysql.INTEGER(display_width=11),
             nullable=False,
         )
-        batch_op.drop_column("id_marca")
+        if has_id_marca:
+            batch_op.drop_column("id_marca")
 
     with op.batch_alter_table("proveedor", schema=None) as batch_op:
         batch_op.alter_column(
