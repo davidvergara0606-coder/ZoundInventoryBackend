@@ -154,7 +154,11 @@ def downgrade():
             batch_op.drop_constraint(uq_name, type_="unique")
         else:
             for idx in inspector.get_indexes("usuario"):
-                if idx.get("unique") and idx.get("column_names") == ["correo"] and idx.get("name"):
+                if (
+                    idx.get("unique")
+                    and idx.get("column_names") == ["correo"]
+                    and idx.get("name")
+                ):
                     batch_op.drop_index(idx["name"])
                     break
         batch_op.alter_column(
