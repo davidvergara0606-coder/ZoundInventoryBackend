@@ -43,8 +43,11 @@ def upgrade():
         ),
         sa.PrimaryKeyConstraint("id_garantia"),
     )
-    op.drop_table("proveedor_producto")
-    op.drop_table("detalle_movimiento")
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    for table_name in ("proveedor_producto", "detalle_movimiento"):
+        if inspector.has_table(table_name):
+            op.drop_table(table_name)
     with op.batch_alter_table("alerta", schema=None) as batch_op:
         batch_op.alter_column(
             "mensaje",
